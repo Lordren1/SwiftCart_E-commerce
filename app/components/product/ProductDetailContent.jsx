@@ -13,6 +13,7 @@ export default function ProductDetailContent() {
   const id = params?.id;
   const { products, router, addToCart, currency } = useAppContext();
   const product = products.find((p) => p._id === id);
+  const isInStock = product?.inStock !== false;
 
   const defaultSize = product?.sizes?.[0] || "M";
   const [selectedSize, setSelectedSize] = useState(defaultSize);
@@ -28,6 +29,7 @@ export default function ProductDetailContent() {
       </div>
     );
   }
+
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 text-white">
@@ -95,6 +97,7 @@ export default function ProductDetailContent() {
             <button
               type="button"
               onClick={() => setQuantity(quantity + 1)}
+              disabled={!isInStock}
               className="text-lg font-bold text-slate-400 hover:text-white cursor-pointer px-2"
             >
               +
@@ -104,30 +107,36 @@ export default function ProductDetailContent() {
           {/* Add to Cart CTA */}
           <button
             type="button"
+            disabled={!isInStock}
             onClick={() => {
+              if (!isInStock) return;
+
               addToCart(product._id, selectedSize, quantity);
             }}
-            className="flex-1 bg-brand-gradient text-slate-950 font-bold px-8 h-12 rounded-xl shadow-lg hover:brightness-110 transition cursor-pointer flex items-center justify-center gap-2"
+            className="flex-1 bg-brand-gradient text-slate-950 font-bold px-8 h-12 rounded-xl shadow-lg hover:brightness-110 transition cursor-pointer flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 disabled:shadow-none disabled:hover:brightness-100"
           >
             <Icon icon="tdesign:shopping-cart-add" width={22} height={22} />
+
             <span>
-              Add to Cart — {currency}
-              {(Number(product.offerPrice ?? product.price) * quantity).toFixed(
-                2,
-              )}
+              {isInStock
+                ? `Add to Cart — ${currency}${(
+                    Number(product.offerPrice ?? product.price) * quantity
+                  ).toFixed(2)}`
+                : "Out of Stock"}
             </span>
           </button>
 
           {/* Buy Now */}
           <button
             type="button"
+            disabled={!isInStock}
             onClick={() => {
+              if (!isInStock) return;
               router.push("/cart");
             }}
-            className="flex-1 bg-brand-gradient text-slate-950 font-bold px-8 h-12 rounded-xl shadow-lg hover:brightness-110 transition cursor-pointer flex items-center justify-center gap-2"
+            className="flex-1 bg-brand-gradient text-slate-950 font-bold px-8 h-12 rounded-xl shadow-lg hover:brightness-110 transition cursor-pointer flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 disabled:shadow-none disabled:hover:brightness-100"
           >
-            {/* <Icon icon="tdesign:shopping-cart-add" width={22} height={22} /> */}
-            <span>Buy now </span>
+            <span>{isInStock ? "Buy Now" : "Unavailable"}</span>
           </button>
         </div>
       </div>

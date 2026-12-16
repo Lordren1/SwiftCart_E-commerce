@@ -69,6 +69,8 @@ export default function Cart() {
                 const product = products.find((p) => p._id === cartItem.itemId);
                 if (!product) return null;
 
+                const isInStock = product.isInStock !== false;
+
                 const primaryImage = Array.isArray(product.images)
                   ? product.images[0]
                   : product.images;
@@ -93,6 +95,11 @@ export default function Cart() {
                         <p className="font-bold text-white text-sm sm:text-base truncate">
                           {product.name}
                         </p>
+                        {!isInStock && (
+                          <p className="mt-1 text-xs font-bold text-red-500">
+                            Out of Stock - Please reduce quantity or remove this item.
+                          </p>
+                        )}
                         <div className="font-normal text-slate-450 text-xs mt-0.5 space-y-1">
                           <p>
                             Category:{" "}
@@ -119,7 +126,7 @@ export default function Cart() {
                               }
                               className="w-24 text-center pr-1 bg-slate-600 border border-slate-500 rounded-lg px-1 py-0.5 text-xs text-white outline-none focus:border-cyan-400 cursor-pointer"
                             >
-                              {Array(10)
+                              {Array(isInStock ? 10 : cartItem.quantity)
                                 .fill("")
                                 .map((_, index) => (
                                   <option key={index} value={index + 1}>

@@ -6,11 +6,12 @@ import { useSearchParams } from "next/navigation";
 import { useAppContext } from "@/context/AppContext";
 import Pagination from "../pagination/Pagination";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 const PRODUCTS_PER_PAGE = 10;
 
 export default function ProductList() {
-  const { products, currency, router, deleteProduct } = useAppContext();
+  const { products, currency, router, deleteProduct, updateProduct, } = useAppContext();
 
   const searchParams = useSearchParams();
 
@@ -38,11 +39,43 @@ export default function ProductList() {
     router.push(`/seller/edit-product/${productId}`);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!selectedProduct) return;
 
-    deleteProduct(selectedProduct._id);
-    setSelectedProduct(null);
+    const deleted = await deleteProduct(selectedProduct._id);
+
+    if (deleted) {
+      setSelectedProduct(null);
+    }
+    
+  };
+
+  const handleStockChange = async (product, inStock) => {
+    try {
+      const response = await fetch(`/api/products/${product._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ inStock }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to update stock status.");
+      }
+
+      updateProduct(product._id, data.product);
+
+      toast.success(
+        inStock ? "Product marked as in stock." : "Product marked as out of stock."
+      );
+
+    } catch (error) {
+      console.error("Stock update error:", error);
+      toast.error(error.message || "Failed to update Stock status.");
+    }
   };
 
   return (
@@ -122,7 +155,7 @@ export default function ProductList() {
                 <tbody className="divide-y divide-slate-100">
                   {currentProducts.map((product, index) => (
                     <tr
-                      key={product.id || product.id || index}
+                      key={product._id}
                       className="transition-colors hover:bg-slate-50/80"
                     >
                       {/* Product */}
@@ -178,7 +211,11 @@ export default function ProductList() {
                           <input
                             type="checkbox"
                             className="sr-only peer"
-                            defaultChecked={product.inStock ?? true}
+                            //defaultChecked={product.inStock ?? true}
+                            checked={Boolean(product.inStock ?? true)}
+                            onChange={(event) => 
+                              handleStockChange(product, event.target.checked)
+                            }
                           />
 
                           <div className="h-7 w-12 rounded-full bg-slate-300 transition-colors duration-200 peer-checked:bg-cyan-600" />

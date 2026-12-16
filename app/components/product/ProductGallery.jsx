@@ -9,6 +9,8 @@ export default function ProductGallery({ product }) {
     Array.isArray(product?.images) && product.images.length > 0
       ? product.images
       : ["/images/placeholder.jpg"];
+    
+    const isInStock = product?.inStock !== false;
 
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -47,11 +49,16 @@ export default function ProductGallery({ product }) {
           sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-cover transition-all duration-300"
         />
-        {product?.popular && (
+        {!isInStock ? (
+          <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-sm">
+            Out of Stock
+          </span>
+        ) : product?.popular ? (
           <span className="absolute top-4 left-4 bg-brand-gradient text-slate-950 text-xs font-black px-3 py-1 rounded-full shadow-md uppercase">
             Popular
           </span>
-        )}
+        ) : null}
+        
       </div>
     </div>
   );

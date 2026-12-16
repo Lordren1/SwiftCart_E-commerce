@@ -1,0 +1,297 @@
+========== SWIFTCART PROJECT STRUCTURE ==========
+
+.
+./.env
+./.gitignore
+./AGENTS.md
+./app
+./app/add-address
+./app/add-address/page.jsx
+./app/api
+./app/api/inngest
+./app/api/inngest/route.js
+./app/api/user
+./app/api/user/profile
+./app/api/user/profile/route.js
+./app/cart
+./app/cart/page.jsx
+./app/collections
+./app/collections/[category]
+./app/collections/[category]/page.jsx
+./app/collections/page.jsx
+./app/components
+./app/components/cart
+./app/components/cart/CartTotal.jsx
+./app/components/collections
+./app/components/collections/AllCollections.jsx
+./app/components/home
+./app/components/home/Banner.jsx
+./app/components/home/Hero.jsx
+./app/components/home/NewArrivals.jsx
+./app/components/home/PopularProducts.jsx
+./app/components/home/PromoTicker.jsx
+./app/components/layout
+./app/components/layout/Footer.jsx
+./app/components/layout/header
+./app/components/layout/header/Header.jsx
+./app/components/layout/header/Logo.jsx
+./app/components/layout/header/navigation
+./app/components/layout/header/navigation/HeaderLink.jsx
+./app/components/layout/header/navigation/MenuData.jsx
+./app/components/layout/header/navigation/MobileHeaderLink.jsx
+./app/components/linkIndicator
+./app/components/linkIndicator/ActiveLinkIndicator.jsx
+./app/components/order
+./app/components/order/OrdersListContent.jsx
+./app/components/pagination
+./app/components/pagination/Pagination.jsx
+./app/components/product
+./app/components/product/CategoryFilterContent.jsx
+./app/components/product/ProductCard.jsx
+./app/components/product/ProductDetailContent.jsx
+./app/components/product/ProductGallery.jsx
+./app/components/product/RelatedProducts.jsx
+./app/components/product/SizeSelector.jsx
+./app/components/seller
+./app/components/seller/AddProduct.jsx
+./app/components/seller/ProductList.jsx
+./app/components/seller/SectionHeading.jsx
+./app/components/seller/SellerOrderList.jsx
+./app/components/seller/Sidebar.jsx
+./app/components/seller/spinner
+./app/components/seller/spinner/Spinner.jsx
+./app/components/title
+./app/components/title/Title.jsx
+./app/contact
+./app/contact/page.jsx
+./app/favicon.ico
+./app/globals.css
+./app/layout.js
+./app/my-orders
+./app/my-orders/page.jsx
+./app/page.js
+./app/product
+./app/product/[id]
+./app/product/[id]/page.jsx
+./app/Provider.jsx
+./app/ProviderContent.jsx
+./app/seller
+./app/seller/edit-product
+./app/seller/edit-product/[id]
+./app/seller/edit-product/[id]/page.jsx
+./app/seller/layout.jsx
+./app/seller/order-list
+./app/seller/order-list/page.jsx
+./app/seller/page.jsx
+./app/seller/product-list
+./app/seller/product-list/page.jsx
+./config
+./config/auth.js
+./config/inngest.js
+./config/mongodb.js
+./context
+./context/AppContext.jsx
+./data.js
+./eslint.config.mjs
+./jsconfig.json
+./lib
+./lib/pagination.js
+./models
+./models/Order.js
+./models/User.js
+./next.config.mjs
+./next-env.d.ts
+./package.json
+./package-lock.json
+./proxy.ts
+./public
+./public/images
+./public/images/banner
+./public/images/banner/banner.jpg
+./public/images/banner/banner2.jpg
+./public/images/footer
+./public/images/footer/app.webp
+./public/images/footer/award-logo-1.webp
+./public/images/footer/award-logo-2.webp
+./public/images/footer/google.webp
+./public/images/hero
+./public/images/hero/hero-bg2.webp
+./public/images/hero/pattern-2.svg
+./public/images/hero/pattern-3.svg
+./public/images/kids
+./public/images/kids/kids-fleece-alt.jpg
+./public/images/kids/kids-fleece-front.jpg
+./public/images/kids/kids-fleece-hood.jpg
+./public/images/kids/kids-jogger-blue.jpg
+./public/images/kids/kids-jogger-flat.jpg
+./public/images/kids/kids-jogger-main.jpg
+./public/images/kids/kids-knit-flat.jpg
+./public/images/kids/kids-knit-main.jpg
+./public/images/kids/kids-knit-wear.jpg
+./public/images/kids/kids-overalls-flat.jpg
+./public/images/kids/kids-overalls-main.jpg
+./public/images/kids/kids-overalls-wear.jpg
+./public/images/kids/kids-teepack-box.jpg
+./public/images/kids/kids-teepack-main.jpg
+./public/images/kids/kids-teepack-unfolded.jpg
+./public/images/logo
+./public/images/logo/logo.PNG
+./public/images/men
+./public/images/men/men-chino-alt.jpg
+./public/images/men/men-chino-flat.jpg
+./public/images/men/men-chino-green.jpg
+./public/images/men/men-jogger-alt.jpg
+./public/images/men/men-jogger-black.jpg
+./public/images/men/men-jogger-flat.jpg
+./public/images/men/men-leather-angle.jpg
+./public/images/men/men-leather-back.jpg
+./public/images/men/men-leather-front.jpg
+./public/images/men/men-parka-main.jpg
+./public/images/men/men-parka-studio.jpg
+./public/images/men/men-tee-gray.jpg
+./public/images/men/men-tee-pack.jpg
+./public/images/men/men-tee-white.jpg
+./public/images/New folder
+./public/images/women
+./public/images/women/women-blouse-detail.jpg
+./public/images/women/women-blouse-main.jpg
+./public/images/women/women-blouse-studio.jpg
+./public/images/women/women-denim-detail.jpg
+./public/images/women/women-denim-wear.jpg
+./public/images/women/women-kimono-main.jpg
+./public/images/women/women-kimono-studio.jpg
+./public/images/women/women-kimono-texture.jpg
+./public/images/women/women-mustard-back.jpg
+./public/images/women/women-mustard-front.jpg
+./public/images/women/women-sweatshirt-alt.jpg
+./public/images/women/women-sweatshirt-red.jpg
+./README.md
+./swiftcart-project-report.txt
+./tsconfig.json
+
+========== PACKAGE.JSON ==========
+{
+  "name": "swift_e-commerce",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^7.9.23",
+    "@iconify/react": "^6.0.3",
+    "axios": "^1.21.0",
+    "inngest": "^4.26.2",
+    "mongoose": "^9.12.0",
+    "next": "16.4.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-hot-toast": "^2.6.1",
+    "swiper": "^14.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4",
+    "@types/react": "19.3.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.2",
+    "tailwindcss": "^4"
+  }
+}
+
+========== PROJECT CONFIG FILES ==========
+
+----- next.config.mjs -----
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: false,
+  /* config options here */
+  experimental: {
+    agentFeedback: true,
+  },
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
+
+----- jsconfig.json -----
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  }
+}
+----- tsconfig.json -----
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "noEmit": true,
+    "incremental": true,
+    "module": "esnext",
+    "esModuleInterop": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@/*": ["./*"]
+    },
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
+  },
+  "include": [
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts",
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.js",
+    "**/*.jsx"
+, "app/api/inngest/route.ts"  ],
+  "exclude": [
+    "node_modules"
+  ]
+}
+
+========== GIT STATUS ==========
+## main...origin/main
+ D app/api/test-db/route.ts
+ M app/seller/layout.jsx
+ M app/seller/page.jsx
+ M config/inngest.js
+ M context/AppContext.jsx
+ M models/User.js
+ M package-lock.json
+ M package.json
+?? app/api/user/
+?? app/components/seller/AddProduct.jsx
+?? config/auth.js
+?? swiftcart-project-report.txt

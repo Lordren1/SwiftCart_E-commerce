@@ -6,6 +6,27 @@ import Order from "@/models/Order";
 
 export const inngest = new Inngest({ id: "swift_e-commerce" });
 
+function getUserData(data) {
+  const primaryEmail = data.email_addresses?.find(
+    (email) => email.id === data.primary_email_address_id
+  );
+
+  const email = primaryEmail?.email_address;
+
+  if (!email) {
+    throw new Error(`No primary email found for Clerk user ${data.id}`);
+  }
+
+  return {
+    email,
+    name: 
+      [data.first_name, data.last_name]
+        .filter(Boolean)
+        .join(" ") || "SwiftCart Shopper",
+      imageUrl: data.image_url || "",
+  };
+}
+
 // Handle user creation - to save the user to the database
 export const syncUserCreated = inngest.createFunction(
   {
@@ -13,13 +34,9 @@ export const syncUserCreated = inngest.createFunction(
     triggers: { event: "clerk/user.created" },
   },
   async ({ event }) => {
-    const {id, first_name, last_name, email_addresses, image_url } = event.data;
+    const { id } = event.data;
 
-    const userData = {
-      email: email_addresses[0].email_address || "",
-      name: [first_name, last_name].filter(Boolean).join(" "),
-      imageUrl: image_url || "",
-    };
+    const userData = getUserData(event.data);
 
     await dbConnection(); // Esure the database connection is established
     /* await User.create(userData); */ // Save the user to the database
@@ -59,13 +76,9 @@ export const syncUserUpdated = inngest.createFunction(
     triggers: [{ event: "clerk/user.updated" }],
   },
   async ({ event }) => {
-    const {id, first_name, last_name, email_addresses, image_url } = event.data;
+    const { id } = event.data;
 
-    const userData = {
-      email: email_addresses[0].email_address || "",
-      name: [first_name, last_name].filter(Boolean).join(" "),
-      imageUrl: image_url || "",
-    };
+    const userData = getUserData(event.data);
 
     await dbConnection(); // Esure the database connection is established
 

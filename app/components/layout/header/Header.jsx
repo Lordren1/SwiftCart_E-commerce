@@ -13,7 +13,12 @@ import { useAppContext } from "@/context/AppContext";
 /* import Sidebar from "./Sidebar"; */
 
 export default function Header() {
-  const { getCartCount, isSeller, user, router } = useAppContext();
+  const { getCartCount, user, userData, router } = useAppContext();
+  const canAccessSeller = 
+    userData?.role === "admin" || 
+    (userData?.role === "seller" );
+    
+
   const [sticky, setSticky] = useState(false);
   /* const [isOpenSidebar, setIsOpenSidebar] = useState(false); */
   const [navbarOpen, setNavbarOpen] = useState(false);
@@ -57,7 +62,7 @@ export default function Header() {
 
           {/* Right Action Grid Options */}
           <div className="flex items-center space-x-1 sm:space-x-4 text-white">
-            {isSeller && (
+            {user && canAccessSeller && (
               <button
                 onClick={() => router.push("/seller")}
                 className="hidden sm:block h-8 px-4 text-xs font-medium bg-transparent ring-1 ring-white/20 text-white hover:bg-white/10 rounded-full transition cursor-pointer"
@@ -181,7 +186,7 @@ export default function Header() {
           ))}
         </nav>
 
-        {isSeller && (
+        {user && canAccessSeller && (
           <button
             onClick={() => router.push("/seller")}
             className="sm:block h-8 px-4 mt-5 text-xs font-medium bg-transparent ring-1 ring-white/20 text-white hover:bg-white/10 rounded-full transition cursor-pointer"

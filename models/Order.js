@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const orderSchema = new mongoose.Schema(
   {
     // Using explicit ObjectId references for proper database collection populates
-    UserId: {
+    userId: {
       type: String,
       required: true,
       ref: "User"
@@ -17,8 +17,8 @@ const orderSchema = new mongoose.Schema(
           name: { type: String, required: true },
           category: { type: String, required: true },
           subCategory: { type: String, required: true },
-          price: { type: Number, required: true },
-          offerPrice: { type: Number, required: true },
+          price: { type: Number, required: true, min: 0 },
+          offerPrice: { type: Number, required: true, min: 0 },
           images: [{ type: String, required: true }]
         },
         quantity: { type: Number, required: true },
@@ -26,7 +26,7 @@ const orderSchema = new mongoose.Schema(
       }
     ],
 
-    amount: { type: Number, required: true },
+    amount: { type: Number, required: true, min: 0 },
 
     address: {
       completeName: { type: String, required: true },
@@ -38,8 +38,24 @@ const orderSchema = new mongoose.Schema(
       streetAddress: { type: String, required: true}
     },
 
-     status: { type: String, required: true, default: "Order Placed" },
-      paymentType: { type: String, required: true }, // e.g., "COD" or "Stripe"
+     status: { 
+        type: String, 
+        enum: [
+            "Order Placed",
+            "Processing",
+            "Shipped",
+            "Delivered",
+            "Cancelled",
+            "Returned",
+        ],
+        required: true, 
+        default: "Order Placed" 
+      },
+      paymentType: { 
+        type: String, 
+        enum: ["COD", "Stripe"],
+        required: true 
+      }, 
       isPaid: { type: Boolean, required: true, default: false },
       date: { type: Number, default: Date.now }
   },

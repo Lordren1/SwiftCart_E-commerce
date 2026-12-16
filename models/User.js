@@ -14,6 +14,11 @@ const userSchema = new mongoose.Schema({
 
   // Configured for multidimensional { itemId: { size: quantity } } cart structure
   cartItems: {type: Object, default: {}},
+
+  // Application role
+  role: { type: String, enum: ["customer", "seller", "admin"], default: "customer", required: true},
+
+
 }, 
   {minimize: false, timestamps: true } // timestamps handles createdAt / updatedAt data auditing natively
 );

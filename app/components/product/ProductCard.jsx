@@ -18,12 +18,16 @@ export default function ProductCard({ product }) {
 
   // Get the quantity for this product AND the selected size.
   const count = cartItems[product._id]?.[selectedSize] || 0;
+  const isInStock = product?.inStock !== false;
   const offerPrice = Number(product?.offerPrice ?? product?.price ?? 0);
   const originalPrice = Number(product?.price ?? 0);
 
   /* const defaultSize = product?.sizes?.[0] || "M"; */
 
   const handleUpdate = (newCount) => {
+    // Prevent customers from increasing unavailable products.
+    if (!isInStock && newCount > count) return;
+
     if (count === 0 && newCount > 0) {
       addToCart(product._id, selectedSize, newCount);
     } else {
@@ -59,12 +63,16 @@ export default function ProductCard({ product }) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-
-          {product.popular && (
+          {!isInStock ? (
+            <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-sm">
+              Out of Stock
+            </span>
+          ) : product.popular ? (
             <span className="absolute left-3 top-3 rounded-full bg-brand-gradient px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-950 shadow-sm">
               Popular
             </span>
-          )}
+          ) : null}
+          
         </div>
       </Link>
 
@@ -130,6 +138,7 @@ export default function ProductCard({ product }) {
               <button
                 type="button"
                 onClick={() => handleUpdate(1)}
+                disabled={!isInStock}
                 className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand-gradient px-3 py-2 font-bold text-slate-950 shadow-sm transition hover:brightness-110 sm:px-4"
                 aria-label={`Add ${product.name}, size ${selectedSize}, to cart`}
               >
@@ -154,6 +163,7 @@ export default function ProductCard({ product }) {
                 <button
                   type="button"
                   onClick={() => handleUpdate(count + 1)}
+                  disabled={!isInStock}
                   className="flex h-full w-8 cursor-pointer items-center justify-center font-bold transition hover:bg-slate-200"
                   aria-label={`Add one ${product.name}, size ${selectedSize}`}
                 >

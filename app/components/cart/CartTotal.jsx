@@ -2,24 +2,156 @@
 
 
 import { useAppContext } from "@/context/AppContext";
-import { addressDummyData } from "@/data";
-/* import { addressDummyData } from "@/data"; */
+import axios from "axios";
+import { useAuth } from "@clerk/nextjs";
+import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 
 export default function CartTotal() {
-  const { router, currency, getCartAmount, setCartItems, user } =
-    useAppContext();
+  const {
+  router,
+  currency,
+  getCartAmount,
+  setCartItems,
+  user,
+  products,
+  cartItems,
+} = useAppContext();
 
+  const { getToken } = useAuth();
   const [showAddress, setShowAddress] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [userAddresses, setUserAddresses] = useState([]);
+  const [addressLoading, setAddressLoading] = useState(false);
+  const [orderLoading, setOrderLoading] = useState(false);
   const [paymentType, setPaymentType] = useState("COD");
 
-  const fetchUserAddresses = () => {
-    setUserAddresses(addressDummyData);
+  const hasOutOfStockItems = Object.entries(cartItems).some(
+    ([productId, sizeMap]) => {
+      const product = products.find((item) => item._id === productId);
+
+      if (!product || product.inStock === false) {
+        return Object.values(sizeMap).some((quantity) => quantity > 0);
+      }
+
+      return false;
+    }
+  )
+
+  const fetchUserAddresses = async () => {
+    try {
+      setAddressLoading(true);
+
+      const token = await getToken();
+
+      const { data } = await axios.get("/api/address", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (data.success) {
+        setUserAddresses(data.addresses);
+
+        if (data.addresses.length > 0) {
+          setSelectedAddress(data.addresses[0]);
+        } else {
+          setSelectedAddress(null);
+        }
+      } else {
+        toast.error(data.message || "Unable to retrieve addresses.");
+      }
+
+    } catch (error) {
+      console.error("Fetch address error:", error);
+
+      toast.error(error.response?.data?.message || "Failed to retrieve saved addresses.");
+    } finally {
+      setAddressLoading(false);
+    }
+    /* setUserAddresses(addressDummyData);
 
     if (addressDummyData.length > 0) {
       setSelectedAddress(addressDummyData[0]);
+    } */
+  };
+
+  const handlePlaceOrder = async () => {
+    // Confirm the customer is logged in.
+    if (!user) {
+      toast.error("Please sign in to place an order.");
+      return;
+    }
+
+    // Confirm a deliver address has been selected.
+    if (!selectedAddress) {
+      toast.error("Please select a delivery address.");
+      return;
+    }
+
+    // PRevent checkout with an empty cart.
+    if (Object.keys(cartItems).length === 0) {
+      toast.error("Your cart is empty.");
+      return;
+    }
+
+    // Prevent checkout if products are unavailable.
+    if (hasOutOfStockItems) {
+      toast.error("Please resolve stock issues before checkout.");
+      return;
+    }
+
+    // Stripe is not yet implemented.
+    if (paymentType !== "COD") {
+      toast.error("online payment is not available yet.");
+      return;
+    }
+
+    try {
+      setOrderLoading(true);
+
+      // Get the Clerk authentication token.
+      const token = await getToken();
+
+      // Send checkout information to the backend.
+      const { data } = await axios.post(
+        "/api/order/create",
+        {
+          addressId: selectedAddress._id,
+          paymentType,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      // Handle successful order creation.
+      if (data.success) {
+        setCartItems({});
+
+        toast.success(data.message || "Order placed successfully!");
+
+        console.log("Create Order ID:", data.orderId);
+        console.log("Order Amount:", data.amount);
+
+        router.push("/collections");
+      } else {
+        toast.error(data.message || "Unable to place your order.");
+      }
+
+    } catch (error) {
+      console.error("Place order error:", error);
+
+      toast.error(
+        error.response?.data?.message ||
+          error.message || 
+          "Something went wrong while placing yor order."
+      );
+      
+    } finally {
+      setOrderLoading(false);
     }
   };
 
@@ -44,14 +176,23 @@ export default function CartTotal() {
               Delivery Address
             </p>
             <div className="relative flex justify-between text-slate-500 items-start pt-1 gap-2">
-              {selectedAddress ? (
-                <p className="text-slate-300 text-sm font-medium leading-relaxed">
+              {addressLoading ? (
+                <p className="text-gray-500 text-sm">
+                  Loading addesses...
+                </p>
+              ) : selectedAddress ? (
+
+                <div className="text-slate-300 text-sm font-medium leading-relaxed">
+                  {/* <p>{selectedAddress.completeName}</p>
+                  <p>{selectedAddress.phone}</p> */}
+                  <p>
                   {selectedAddress.streetAddress}, {selectedAddress.city},{" "}
                   {selectedAddress.state}, {selectedAddress.country}
-                </p>
+                  </p>
+                </div>
               ) : (
                 <p className="text-gray-500 text-sm font-mediun">
-                  {" "}
+                  
                   No address found
                 </p>
               )}
@@ -66,9 +207,9 @@ export default function CartTotal() {
               {/* Dropdown Option Drawer Panel Overlay */}
               {showAddress && (
                 <div className="absolute top-full left-0 mt-2 py-1 bg-slate-600 border-slate-500 rounded-xl overflow-hidden shadow-2xl z-30 text-sm w-full">
-                  {userAddresses.map((address, index) => (
+                  {userAddresses.map((address) => (
                     <p
-                      key={index}
+                      key={address._id}
                       onClick={() => {
                         setSelectedAddress(address);
                         setShowAddress(false);
@@ -152,9 +293,26 @@ export default function CartTotal() {
           </p>
         </div>
 
+        {hasOutOfStockItems && (
+          <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-600">
+            Your cart contains out-of-stock products. Please reduce their
+            quantities or remove them before placing your order.
+          </p>
+        )}
+
         {/* Checkout Submit Form Trigger Button */}
-        <button className="w-full bg-brand-gradient hover:scale-[1.01] hover:brightness-110 text-slate-950 py-3.5 rounded-xl font-bold shadow-lg transition-all duration-300 transform cursor-pointer text-sm tracking-wide uppercase mt-6">
-          Place Order
+        <button 
+          type="button"
+          onClick={handlePlaceOrder}
+          disabled={hasOutOfStockItems || orderLoading || !selectedAddress}
+          className="w-full bg-brand-gradient hover:scale-[1.01] hover:brightness-110 text-slate-950 py-3.5 rounded-xl font-bold shadow-lg transition-all duration-300 transform cursor-pointer text-sm tracking-wide uppercase mt-6"
+        >
+         {hasOutOfStockItems 
+            ? "Resolve Stock Issues" 
+            : orderLoading
+              ? " Placing Order..."
+              : "Place Order"
+          }
         </button>
       </div>
     </>

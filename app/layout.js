@@ -26,11 +26,28 @@ export default function RootLayout({ children }) {
     <ClerkProvider>
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${inter.variable} h-full antialiased` }
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning={true}>
         <AppContextProvider>
-          <Toaster /> 
+          <Toaster 
+            position="top-right"
+            toastOptions={{
+              duration: 3000,
+              style: {
+                borderRadius: "10px",
+                background: "#0891B2",
+                color: "#fff",
+              },
+              success: {
+                duration: 3000,
+              },
+              error: {
+                duration: 4000,
+              },
+            }}
+          /> 
           <Provider >
             {children}
           </Provider>
