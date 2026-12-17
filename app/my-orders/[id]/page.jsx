@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useAppContext } from "@/context/AppContext";
-import { useAuth } from "@clerk/nextjs";
-import { Icon } from "@iconify/react";
-import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-
-
+import { useParams, useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
+import { useAppContext } from "@/context/AppContext";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { Icon } from "@iconify/react";
 
 export default function OrderDetails() {
   const { id } = useParams();
@@ -18,6 +18,7 @@ export default function OrderDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Fetch a single order
   const fetchOrder = useCallback(async () => {
     try {
       setLoading(true);
@@ -32,19 +33,17 @@ export default function OrderDetails() {
       });
 
       if (!data.success) {
-        throw new Error(data.message || "Unable to fetch order.");;
+        throw new Error(data.message || "Unable to fetch order.");
       }
 
       setOrder(data.order);
-      
-    } catch (error) {
-      console.error("Fetch orrder details error:", error);
+    } catch (err) {
+      console.error("Fetch order details error:", err);
 
-      const message = 
-        error.response?.data?.message || 
-        error.message || 
+      const message =
+        err.response?.data?.message ||
+        err.message ||
         "Unable to load order details.";
-
 
       setError(message);
       toast.error(message);
@@ -77,7 +76,7 @@ export default function OrderDetails() {
   };
 
   // Calculate order subtotal
-  const subtotal = 
+  const subtotal =
     order?.items?.reduce((total, item) => {
       return total + item.product.offerPrice * item.quantity;
     }, 0) || 0;
@@ -128,7 +127,7 @@ export default function OrderDetails() {
     );
   }
 
-  // Error state 
+  // Error state
   if (error || !order) {
     return (
       <main className="min-h-screen bg-slate-50 px-4 py-16">
@@ -183,12 +182,16 @@ export default function OrderDetails() {
           Back to My Orders
         </button>
 
-        {/* Order headering */}
+        {/* Order heading */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <p className="text-cyan-600 text-sm font-semibold uppercase tracking-[0.2em]">
               Order Details
             </p>
+
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mt-2">
+              Your Order
+            </h1>
 
             <p className="text-sm text-slate-500 mt-2 break-all">
               Order ID: {order._id}
@@ -208,7 +211,7 @@ export default function OrderDetails() {
           </span>
         </div>
 
-        {/* Order progress  */}
+        {/* Order progress */}
         {!isSpecialStatus && (
           <section className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm mb-8">
             <h2 className="text-lg font-semibold text-slate-900 mb-8">
@@ -227,48 +230,48 @@ export default function OrderDetails() {
                       ? `${(Math.max(currentStage, 0) / (orderStages.length - 1)) * 76}%`
                       : "0%",
                 }}
-              >
-                {orderStages.map((stage, index) => {
-                  const completed = index <= currentStage;
-                  const active = index === currentStage;
+              />
 
-                  return (
+              {orderStages.map((stage, index) => {
+                const completed = index <= currentStage;
+                const active = index === currentStage;
+
+                return (
+                  <div
+                    key={stage}
+                    className="relative z-10 flex flex-col items-center w-1/4 text-center"
+                  >
                     <div
-                      key={stage}
-                      className="relative z-10 flex flex-col items-center w-1/4 text-center"
-                    >
-                      <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition ${
+                      className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition ${
                         completed
                           ? "bg-cyan-600 border-cyan-600 text-white"
                           : "bg-white border-slate-300 text-slate-400"
                       }`}
-                      >
-                        <Icon 
-                          icon={
+                    >
+                      <Icon
+                        icon={
                           completed
                             ? "solar:check-circle-bold"
                             : "solar:circle-linear"
                         }
                         className="text-xl"
-                        />
-                      </div>
+                      />
+                    </div>
 
-                       <p
-                        className={`text-xs sm:text-sm mt-3 ${
+                    <p
+                      className={`text-xs sm:text-sm mt-3 ${
                         active
                           ? "text-cyan-700 font-semibold"
                           : completed
                             ? "text-slate-700 font-medium"
                             : "text-slate-400"
                       }`}
-                       >
-                        {stage}
-                       </p>
-                    </div>
-                  );
-                })}
-              </div>
+                    >
+                      {stage}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}
@@ -305,6 +308,7 @@ export default function OrderDetails() {
 
         {/* Main content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
           {/* Order items */}
           <section className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
             <div className="p-5 sm:p-6 border-b border-slate-200">
@@ -383,7 +387,7 @@ export default function OrderDetails() {
 
             {/* Payment and summary */}
             <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-               <h2 className="text-lg font-semibold text-slate-900">
+              <h2 className="text-lg font-semibold text-slate-900">
                 Payment Summary
               </h2>
 
@@ -410,7 +414,7 @@ export default function OrderDetails() {
                 </div>
 
                 <div className="border-t border-slate-200 pt-4 flex justify-between gap-3">
-                   <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-slate-900">
                     Total
                   </span>
 
@@ -485,7 +489,6 @@ export default function OrderDetails() {
 
                 <p>{order.address.streetAddress}</p>
 
-
                 <p>
                   {order.address.city}, {order.address.state}
                 </p>
@@ -529,5 +532,5 @@ export default function OrderDetails() {
         </div>
       </div>
     </main>
-  )
+  );
 }

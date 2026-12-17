@@ -1,22 +1,23 @@
 "use client";
 
-/* import { useAppContext } from "@/context/AppContext"; */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useAppContext } from "@/context/AppContext";
 import axios from "axios";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
+import { useRouter } from "next/navigation";
 
 export default function OrdersListContent() {
   const { getToken } = useAuth();
   const { currency } = useAppContext();
+  const router = useRouter();
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -44,22 +45,33 @@ export default function OrdersListContent() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getToken]);
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [fetchOrders]);
 
+  // Format date
   const formatDate = (date) => {
+    if (!date) return "N/A";
+
     return new Date(date).toLocaleDateString("en-NG", {
       day: "numeric",
       month: "short",
       year: "numeric",
     });
   };
-const formatAmount = (amount) => Number(amount || 0).toFixed(2);
 
-const getStatusStyle = (status) => {
+  // Format amount
+  const formatAmount = (amount) => {
+    return Number(amount || 0).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  };
+
+  // Status Styling
+  const getStatusStyle = (status) => {
     switch ( status?.toLowerCase()) {
       case "order placed":
         return "bg-blue-100 text-blue-700";
@@ -84,7 +96,10 @@ const getStatusStyle = (status) => {
     }
   };
 
-  
+  // Navigate to order details
+  const viewOrder = (orderId) => {
+    router.push(`/my-orders/${orderId}`);
+  };
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 sm:px-6 lg:px-12 py-12">
@@ -153,153 +168,121 @@ const getStatusStyle = (status) => {
                 key={order._id}
                 className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm"
               >
-                {/* Order Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-100/70 border-b border-slate-200 px-5 sm:px-7 py-5">
-                  <div className="flex flex-wrap gap-x-8 gap-y-3">
-                    <div>
-                      <p className="text-xs text-slate-500 uppercase tracking-wider">
-                        Order Date
-                      </p>
+                {/* Order header */}
+                <div className="p-5 sm:p-6 border-b border-slate-200">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
-                      <p className="font-semibold text-slate-800 mt-1">
-                        {formatDate(order.createdAt || order.date)}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-slate-500 uppercase tracking-wider">
+                    <div className="space-y-2">
+                      <p className="text-xs text-slate-400 uppercase tracking-wider">
                         Order ID
                       </p>
 
-                      <p className="font-medium text-slate-700 text-sm mt-1 break-all">
+                      <p className="text-sm font-semibold text-slate-800 break-all">
                         {order._id}
+                      </p>
+
+                      <p className="text-sm text-slate-500">
+                        Placed on {formatDate(order.createdAt || order.date)}
                       </p>
                     </div>
 
-                    <div>
-                      <p className="text-xs text-slate-500 uppercase tracking-wider">
-                        Payment
-                      </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span
+                        className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold ${getStatusStyle(
+                          order.status
+                        )}`}
+                      >
+                        {order.status}
+                      </span>
 
-                      <p className="font-semibold text-slate-800 mt-1">
+                      <span className="text-sm font-medium text-slate-700">
                         {order.paymentType === "COD"
                           ? "Cash on Delivery"
                           : order.paymentType}
-                      </p>
+                      </span>
                     </div>
                   </div>
-
-                  {/* Order Status */}
-                  <span
-                    className={`inline-flex items-center w-fit px-3 py-1.5 rounded-full text-xs font-semibold ${getStatusStyle(order.status)}`}
-                  >
-                    {order.status}
-                  </span>
                 </div>
 
-                {/* Ordered Products */}
-                <div className="p-5 sm:p-7 space-y-5">
-                  {order.items?.map((item) => (
-                    <div
-                      key={item._id}
-                      className="flex flex-col sm:flex-row gap-4 sm:gap-6"
-                    >
-                      {/* Product Image */}
-                      <div className="w-24 h-28 sm:w-28 sm:h-32 bg-slate-100 rounded-xl overflow-hidden flex-shrink-0">
-                        {item.product?.images?.[0] ? (
-                          <img
-                            src={item.product.images[0]}
-                            alt={item.product.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
+                {/* Order items */}
+                <div className="p-5 sm:p-6">
+                  <div className="space-y-5">
+                    {order.items.map((item) => (
+                      <div
+                        key={item._id}
+                        className="flex flex-col sm:flex-row gap-4"
+                      >
+                        {/* Product image */}
+                        <div className="w-20 h-20 shrink-0 bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center">
+                          {item.product.images?.[0] ? (
+                            <img
+                              src={item.product.images[0]}
+                              alt={item.product.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
                             <Icon
                               icon="solar:gallery-linear"
-                              className="text-3xl text-slate-300"
+                              className="text-slate-400 text-2xl"
                             />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Product Details */}
-                      <div className="flex-1 flex flex-col justify-center">
-                        <h3 className="text-slate-800 font-semibold text-base sm:text-lg">
-                          {item.product?.name || "Product"}
-                        </h3>
-
-                        <p className="text-sm text-slate-500 mt-1">
-                          {item.product?.category} / {item.product?.subCategory}
-                        </p>
-
-                        <div className="flex flex-wrap gap-3 text-sm text-slate-600 mt-3">
-                          <span className="bg-slate-100 px-3 py-1 rounded-lg">
-                            Size: {item.size}
-                          </span>
-
-                          <span className="bg-slate-100 px-3 py-1 rounded-lg">
-                            Qty: {item.quantity}
-                          </span>
+                          )}
                         </div>
 
-                        <p className="font-semibold text-slate-800 mt-3">
-                          {currency}
-                          {formatAmount(item.product?.offerPrice)}{" "}
-                          <span className="text-slate-400 font-normal">
-                            / item
-                          </span>
-                        </p>
-                      </div>
+                        {/* Product information */}
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-slate-900">
+                            {item.product.name}
+                          </h3>
 
-                      {/* Product Line Total */}
-                      <div className="sm:text-right flex sm:flex-col justify-between sm:justify-center items-center sm:items-end">
-                        <p className="text-xs text-slate-400 sm:hidden">
-                          Item Total
-                        </p>
+                          <p className="text-sm text-slate-500 mt-1">
+                            {item.product.category} / {item.product.subCategory}
+                          </p>
 
-                        <p className="text-slate-900 font-bold text-lg">
-                          {currency}
-                          {formatAmount(
-                            item.product?.offerPrice * item.quantity
-                          )}
-                        </p>
+                          <div className="flex flex-wrap gap-3 text-sm text-slate-600 mt-2">
+                            <span>Size: {item.size}</span>
+                            <span>Qty: {item.quantity}</span>
+                          </div>
+
+                          <p className="text-sm font-semibold text-slate-800 mt-2">
+                            {currency}
+                            {formatAmount(
+                              item.product.offerPrice * item.quantity
+                            )}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
 
-                {/* Order Footer */}
-                <div className="border-t border-slate-200 px-5 sm:px-7 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  {/* Delivery Address */}
-                  <div className="text-sm text-slate-500">
-                    <div className="flex items-center gap-2 font-medium text-slate-700 mb-1">
-                      <Icon
-                        icon="solar:map-point-linear"
-                        className="text-cyan-600 text-lg"
-                      />
-                      Delivery Address
+                {/* Order footer */}
+                <div className="bg-slate-50 border-t border-slate-200 p-5 sm:p-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+
+                    <div>
+                      <p className="text-sm text-slate-500">
+                        Total Amount
+                      </p>
+
+                      <p className="text-xl font-bold text-slate-900 mt-1">
+                        {currency}
+                        {formatAmount(order.amount)}
+                      </p>
+
+                      <p className="text-xs text-slate-500 mt-1">
+                        Payment: {order.isPaid ? "Paid" : "Pending"}
+                      </p>
                     </div>
 
-                    <p>
-                      {order.address?.streetAddress}, {order.address?.city},{" "}
-                      {order.address?.state}, {order.address?.country}
-                    </p>
-                  </div>
+                    {/* View order button */}
+                    <button
+                      onClick={() => viewOrder(order._id)}
+                      className="inline-flex items-center justify-center gap-2 bg-slate-900 text-white px-6 py-3 rounded-xl hover:bg-slate-700 transition"
+                    >
+                      View Order
+                      <Icon icon="solar:arrow-right-linear" className="text-lg" />
+                    </button>
 
-                  {/* Total */}
-                  <div className="sm:text-right">
-                    <p className="text-sm text-slate-500">
-                      Total Amount
-                    </p>
-
-                    <p className="text-xl font-bold text-cyan-600">
-                      {currency}
-                      {formatAmount(order.amount)}
-                    </p>
-
-                    <p className="text-xs text-slate-400 mt-1">
-                      {order.isPaid ? "Paid" : "Payment pending"}
-                    </p>
                   </div>
                 </div>
               </div>
